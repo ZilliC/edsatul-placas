@@ -99,7 +99,7 @@ function gestos(){
 
 function detalle(){
   const d=$('#det'),p=pts.get(sel),c=p?p.c:comp.get(sel);
-  if(!c){const n=Object.keys(U.med).length;d.innerHTML=`<h2>${guia.length?'Puntos de la guía':esc(eq.nombre)}</h2><p>${guia.length?'Marcados en amarillo. Toca uno para anotar su medida.':'Toca una pieza en la foto o búscala en la lista.'}</p><p class="suave">${esc(eq.nota)}</p><h3>Tus medidas</h3><p class="suave">${n?n+(n===1?' punto anotado':' puntos anotados')+'. ':''}Se guardan solo en este navegador. Exporta una copia para no perderlas.</p><div class="fila"><button id="exp">Exportar</button><button id="imp">Importar</button><input id="arch" type="file" accept=".json,application/json" hidden></div>`;copia();return}
+  if(!c){const n=Object.keys(U.med).length;d.innerHTML=`<h2>${guia.length?'Puntos de la guía':esc(eq.nombre)}</h2><p>${guia.length?'Marcados en amarillo. Toca uno para anotar su medida.':'Toca una pieza en la foto o búscala en la lista.'}</p><h3>Tus medidas</h3><p class="suave">${n?n+(n===1?' punto anotado':' puntos anotados')+'. ':''}Guardadas en este navegador.</p><div class="fila"><button id="exp">Exportar</button><button id="imp">Importar</button><input id="arch" type="file" accept=".json,application/json" hidden></div>`;copia();return}
   const m=p&&U.med[p.id]||{};
   d.innerHTML=(p?`<div><h2>${esc(p.id)}${p.s?' '+esc(p.s):''}</h2><p>${esc(p.d||'Función sin identificar')}</p></div>
    <form id="fm"><div style="display:grid;gap:10px"><div class="med-f"><label>Diodo (mV)<input name="diodo" inputmode="decimal" autocomplete="off" value="${esc(m.diodo)}"></label><label>Tensión (V)<input name="volt" inputmode="decimal" autocomplete="off" value="${esc(m.volt)}"></label><label>A masa (Ω)<input name="ohm" autocomplete="off" value="${esc(m.ohm)}"></label></div>
@@ -107,13 +107,12 @@ function detalle(){
    <label>Nota<textarea name="nota" rows="2">${esc(m.nota)}</textarea></label><div class="fila"><button class="pri">Guardar medida</button>${U.med[p.id]?'<button type="button" id="borra">Borrar</button>':''}</div></div></form>${redes(p)}<hr style="width:100%;border:0;border-top:1px solid var(--linea);margin:0">`:'')
    +`<div><h${p?3:2}>${esc(c.id)} ${esc(c.n)}</h${p?3:2}><p>${esc(c.f)}</p></div><div class="fila">${c.cert?`<span class="etq ${c.cert}">Identificación: ${esc(c.cert)}</span>`:''}</div>
    <dl>${c.mk?`<dt>Marcado</dt><dd>${esc(c.mk)}</dd>`:''}${c.enc?`<dt>Cuerpo</dt><dd>${esc(c.enc)}</dd>`:''}<dt>Cara</dt><dd>${CARA[c.c]}</dd></dl>${c.pdf?`<a href="${esc(c.pdf)}" target="_blank" rel="noopener">Abrir hoja de datos</a>`:''}
-   ${c.num==='probable'?'<p class="ojo">Orden de las patas sin confirmar. Verifica la pata 1 en la pieza.</p>':c.num==='propia'?'<p class="ojo">Los nombres GA1, CB2… son de este visor. No son los números de pin de Bosch.</p>':''}
-   <div class="tabla"><table class="pines"><thead><tr><th>Pata</th><th>Señal</th><th>Diodo</th><th>V</th></tr></thead><tbody>${c.p.map(x=>`<tr data-p="${esc(x.id)}" tabindex="0" class="${x.id===sel?'act':''}"><td>${esc(x.n)}</td><td>${esc(x.s||red(x)||'')}</td><td>${esc(U.med[x.id]?.diodo)}</td><td>${esc(U.med[x.id]?.volt)}</td></tr>`).join('')}</tbody></table></div>`;
+   <div class="tabla"><table class="pines"><thead><tr><th>Pata${c.num==='probable'?' (orden probable)':''}</th><th>Señal</th><th>Diodo</th><th>V</th></tr></thead><tbody>${c.p.map(x=>`<tr data-p="${esc(x.id)}" tabindex="0" class="${x.id===sel?'act':''}"><td>${esc(x.n)}</td><td>${esc(x.s||red(x)||'')}</td><td>${esc(U.med[x.id]?.diodo)}</td><td>${esc(U.med[x.id]?.volt)}</td></tr>`).join('')}</tbody></table></div>`;
   $$('[data-p]',d).forEach(r=>{const f=()=>{elige(r.dataset.p);pinta()};r.onclick=f;r.onkeydown=e=>{if(e.key==='Enter')f()}});
   if(p){$('#fm').onsubmit=e=>{e.preventDefault();const o={};for(const [k,x] of new FormData(e.target))if(x.trim())o[k]=x.trim();if(Object.keys(o).length)U.med[p.id]=o;else delete U.med[p.id];if(guarda())avisa('Medida guardada en '+p.id);pinta()};
     const b=$('#borra');if(b)b.onclick=()=>{delete U.med[p.id];if(guarda())avisa('Medida borrada de '+p.id);pinta()}}}
 function redes(p){const r=red(p);if(!r)return'';const a=mismaRed(p),o=a.filter(x=>x.c.c!==v.cara).length;
-  return `<p>Red <b>${esc(r)}</b>: ${a.length} ${a.length===1?'punto':'puntos'}${o?`, ${o} en la otra cara`:''}.${p.red&&!U.med[p.id]?.red?' <span class="suave">Es la pata de masa según la hoja de datos.</span>':''}</p>`}
+  return `<p>Red <b>${esc(r)}</b>: ${a.length} ${a.length===1?'punto':'puntos'}${o?`, ${o} en la otra cara`:''}.</p>`}
 function copia(){
   $('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({equipo:eq.id,...U},null,1)],{type:'application/json'}));a.download=`medidas-${eq.id}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e4)};
   $('#imp').onclick=()=>$('#arch').click();
@@ -125,16 +124,15 @@ function copia(){
 /* ---------- conector */
 function conector(){
   const J=comp.get('J1'),ps=J.p;const y0=12,w=130;
-  app.innerHTML=`<div class="pag"><h1>Conector del vehículo</h1><p>Vista de frente, del lado donde entra el arnés, con la cara del micro hacia arriba. Toca un pin para ver su soldadura en el reverso.</p>
+  app.innerHTML=`<div class="pag"><h1>Conector del vehículo</h1><p>Lado del arnés, micro hacia arriba. Toca un pin para ver su soldadura.</p>
   <div class="conector"><svg viewBox="${y0} -31 ${w} 27" role="group" aria-label="Pines del conector"><rect x="14.9" y="-29.3" width="79.3" height="22.8" rx="4" fill="#0d1012" stroke="#5b666c" stroke-width=".4"/><rect x="96.2" y="-29.3" width="42" height="22.8" rx="4" fill="#0d1012" stroke="#5b666c" stroke-width=".4"/>${ps.map(p=>{const[a,b,t]=p.cara,r=t>1?1.9:1.4;return `<a href="#/${eq.id}/placa/${p.id}" aria-label="${p.id}"><rect x="${a-r}" y="${b-r}" width="${2*r}" height="${2*r}" rx=".3" fill="${medido(p)?'#19b36e':'#d8a24a'}"/><text x="${a}" y="${b}" font-size="1.3" font-weight="600" fill="#14181a" text-anchor="middle" dominant-baseline="central">${p.n}</text></a>`}).join('')}</svg></div>
-  <p class="ojo">Los nombres (GA1, CB2, P1…) son de este visor. Falta comprobar con continuidad qué número de Bosch le toca a cada pin. Se ven 80 pines; el tipo documentado tiene 81.</p>
-  <h2>Pines para probar en banco</h2><p>Números de Bosch publicados para ECU de la misma familia. Las fuentes no coinciden en la masa: mide continuidad antes de alimentar.</p>
+  <h2>Pines para probar en banco</h2>
   <div class="tabla"><table><thead><tr><th>ECU</th><th>+12 V</th><th>Masa</th><th>K-Line</th><th>Otros</th><th>Fuente</th></tr></thead><tbody>${eq.banco.map(f=>`<tr>${f.slice(0,5).map(x=>`<td>${esc(x)}</td>`).join('')}<td><a href="${esc(f[5])}" target="_blank" rel="noopener">Abrir</a></td></tr>`).join('')}</tbody></table></div></div>`}
 
 /* ---------- soluciones */
 function soluciones(){
-  app.innerHTML=`<div class="pag"><h1>Soluciones</h1><p>Comprobaciones sacadas de las hojas de datos y del pinout publicado. No son fallas ya confirmadas en esta placa.</p>
-  ${eq.soluciones.map((s,i)=>`<article class="caso"><div><h2>${esc(s.t)}</h2><p class="suave">${esc(s.s)}</p></div><ol>${s.pasos.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="ojo">${esc(s.ojo)}</p><div class="fila"><button data-g="${i}">Ver puntos en la placa</button>${s.f.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</div></article>`).join('')}
+  app.innerHTML=`<div class="pag"><h1>Soluciones</h1>
+  ${eq.soluciones.map((s,i)=>`<article class="caso"><div><h2>${esc(s.t)}</h2><p class="suave">${esc(s.s)}</p></div><ol>${s.pasos.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="fila"><button data-g="${i}">Ver puntos en la placa</button>${s.f.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</div></article>`).join('')}
   <h2>Tus casos</h2>${U.casos.map((s,i)=>`<article class="caso"><div><h3>${esc(s.t)}</h3><p class="suave">${esc(s.s)}</p></div><p style="white-space:pre-wrap">${esc(s.sol)}</p><div class="fila">${s.pts.length?`<button data-c="${i}">Ver puntos en la placa</button>`:''}<button data-x="${i}">Borrar caso</button></div></article>`).join('')||'<p>Aún no hay ninguno. Guarda aquí la próxima reparación que resuelvas.</p>'}
   <form class="caso form" id="nuevo"><h3>Guardar un caso</h3><label>Falla<input name="t" required maxlength="120"></label><label>Síntoma<input name="s" maxlength="300"></label><label>Qué la resolvió<textarea name="sol" rows="3" maxlength="2000"></textarea></label><label>Puntos, separados por coma<input name="pts" placeholder="U2.5, U2.16, CE1"></label><div><button class="pri">Guardar caso</button></div></form></div>`;
   const ver=a=>{sel=null;guia=a;v.cara=(cosa(a[0]).c?.id?cosa(a[0]).c:cosa(a[0])).c;ir('placa');};
@@ -144,7 +142,7 @@ function soluciones(){
     if(mal.length)return avisa('No existe: '+mal.join(', '));U.casos.push({t:f.t.trim(),s:f.s.trim(),sol:f.sol.trim(),pts:a});if(guarda())avisa('Caso guardado');soluciones()}}
 let pend=null;
 function tresd(){app.innerHTML=`<iframe class="marco" src="equipos/${eq.id}/${eq.tresd}" title="Modelo 3D de ${esc(eq.nombre)}"></iframe>`}
-function documentos(){app.innerHTML=`<div class="pag"><h1>Documentos</h1><p>${esc(eq.nota)}</p><div class="tabla"><table><thead><tr><th>Hoja de datos</th><th>Pieza</th><th></th></tr></thead><tbody>${eq.docs.map(([a,b,u])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td><a href="${esc(u)}" target="_blank" rel="noopener">Abrir PDF</a></td></tr>`).join('')}</tbody></table></div><p>${esc(eq.sinhoja)}</p></div>`}
+function documentos(){app.innerHTML=`<div class="pag"><h1>Documentos</h1><div class="tabla"><table><thead><tr><th>Hoja de datos</th><th>Pieza</th><th></th></tr></thead><tbody>${eq.docs.map(([a,b,u])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td><a href="${esc(u)}" target="_blank" rel="noopener">Abrir PDF</a></td></tr>`).join('')}</tbody></table></div></div>`}
 
 addEventListener('hashchange',()=>{ruta();if(pend&&$('#svg')){enfoca(pend.map(cosa));pinta()}else if(sel&&$('#svg')&&location.hash.split('/').length>3){elige(sel);pinta()}pend=null});
 // control de datos: cada punto citado en una guía debe existir

@@ -35,7 +35,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}dt{color:va
 .fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.med-f{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}label{font-size:14px;color:var(--suave);display:grid;gap:3px}
 .tabla{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--linea);vertical-align:top}th{color:var(--suave);font-weight:600;font-size:14px}
 .pines td{padding:3px 6px}.pines tr[data-p]{cursor:pointer}.pines tr[data-p]:hover{background:var(--fondo)}.pines tr.act{background:var(--acento-f)}
-.caso{background:var(--panel);border:1px solid var(--linea);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.caso ol{margin:0;padding-left:22px;display:grid;gap:6px;max-width:68ch}.ojo{border-left:3px solid var(--avisa);padding-left:10px;max-width:68ch}
+.caso{background:var(--panel);border:1px solid var(--linea);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.caso ol{margin:0;padding-left:22px;display:grid;gap:6px;max-width:68ch}
 .caso form,.caso.form{align-items:stretch}.conector{background:#20262a;border-radius:8px;padding:8px;overflow-x:auto}.conector svg{width:100%;min-width:680px;display:block}
 .marco{width:100%;height:100%;border:0;display:block}
 #aviso{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--texto);color:var(--fondo);padding:8px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s}#aviso.on{opacity:1}
