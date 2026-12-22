@@ -3,7 +3,7 @@ const INF='https://www.infineon.com/assets/row/public/documents/10/49/infineon-t
 const EP='https://ecupinouts.com/en/', RF='https://reflashecu.com/en/docs/m7-9-7-m7-9-7/';
 window.EQUIPOS=[{
   id:'ecu-bosch-1038310890', marca:'Bosch', nombre:'ECU de motor 1038 310 890', sub:'Probable ME7.9.7, hecha en China en 2011',
-  tresd:'3d.html', tresdBytes:12544846,
+  tresd:'3d.html', tresdBytes:10062966,
   banco:[
     ['ME7.9.7 (Chery, MG)','12, 13','51 (variante 2: 3)','71','',EP+'bosch-me7-9-7-chery/'],
     ['ME7.8.8','12, 13, 63','3','71','',EP+'bosch-me7-8-8/'],
