@@ -141,7 +141,27 @@ function soluciones(){
   $('#nuevo').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),a=f.pts.split(',').map(x=>x.trim().toUpperCase()).filter(Boolean),mal=a.filter(x=>!cosa(x));
     if(mal.length)return avisa('No existe: '+mal.join(', '));U.casos.push({t:f.t.trim(),s:f.s.trim(),sol:f.sol.trim(),pts:a});if(guarda())avisa('Caso guardado');soluciones()}}
 let pend=null;
-function tresd(){app.innerHTML=`<iframe class="marco" src="equipos/${eq.id}/${eq.tresd}" title="Modelo 3D de ${esc(eq.nombre)}"></iframe>`}
+const listo3d={};                                     // equipo -> URL del modelo ya bajado
+async function tresd(){
+  const e=eq, url=`equipos/${e.id}/${e.tresd}`, mb=n=>(n/1e6).toFixed(1).replace('.',',');
+  app.innerHTML=`<div class="tresd"><iframe class="marco" title="Modelo 3D de ${esc(e.nombre)}"></iframe><div class="carga" role="status"><img src="logo.svg" alt="" width="180"><p id="c-txt">Cargando modelo 3D</p><progress id="c-bar" aria-label="Carga del modelo 3D" max="100"></progress></div></div>`;
+  const f=$('.marco'),c=$('.carga'),t=$('#c-txt'),b=$('#c-bar'),vivo=()=>f.isConnected;
+  try{
+    let src=listo3d[e.id];
+    if(!src&&location.protocol==='file:')src=url;       // con doble clic no se puede medir la descarga
+    if(!src){
+      const r=await fetch(url); if(!r.ok)throw 0;
+      const lee=r.body.getReader(),partes=[]; let n=0;
+      for(;;){const {done,value}=await lee.read(); if(!vivo()){lee.cancel();return} if(done)break; partes.push(value);n+=value.length;
+        b.value=Math.min(99,n/e.tresdBytes*100);t.textContent=`Cargando modelo 3D: ${mb(n)} de ${mb(Math.max(n,e.tresdBytes))} MB`}
+      src=listo3d[e.id]=URL.createObjectURL(new Blob(partes,{type:'text/html'}))}
+    if(!vivo())return;
+    b.removeAttribute('value');t.textContent='Preparando modelo 3D';
+    f.onload=()=>{const m=f.contentDocument?.getElementById('m'),fin=()=>c.remove(); if(!m||m.loaded)return fin();
+      m.addEventListener('load',fin,{once:true});m.addEventListener('error',falla,{once:true})};
+    f.src=src
+  }catch(x){if(vivo())falla()}
+  function falla(){delete listo3d[e.id];c.innerHTML='<p>No cargó el modelo 3D. Revisa tu conexión.</p><button class="pri">Reintentar</button>';$('button',c).onclick=tresd}}
 function documentos(){app.innerHTML=`<div class="pag"><h1>Documentos</h1><div class="tabla"><table><thead><tr><th>Hoja de datos</th><th>Pieza</th><th></th></tr></thead><tbody>${eq.docs.map(([a,b,u])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td><td><a href="${esc(u)}" target="_blank" rel="noopener">Abrir PDF</a></td></tr>`).join('')}</tbody></table></div></div>`}
 
 addEventListener('hashchange',()=>{ruta();if(pend&&$('#svg')){enfoca(pend.map(cosa));pinta()}else if(sel&&$('#svg')&&location.hash.split('/').length>3){elige(sel);pinta()}pend=null});
